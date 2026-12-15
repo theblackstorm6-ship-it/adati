@@ -1,5 +1,5 @@
 // network first, fall back to cache so the app opens offline
-const C='adati-v2';
+const C='adati-v3';
 self.addEventListener('install',e=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(clients.claim()));
 self.addEventListener('fetch',e=>{
