@@ -622,5 +622,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DB)pull()
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 }
 </script>
+<script>
+// Opened from Hayati: the phone's back button returns to Hayati instead of stepping through this app's pages.
+(() => { let h = null; try { h = sessionStorage.getItem('hayati-back'); } catch {} if (!h) return;
+  history.pushState({ hayatiBack: 1 }, ''); addEventListener('popstate', () => location.replace(h)); })();
+</script>
 </body>
 </html>
