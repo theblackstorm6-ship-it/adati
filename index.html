@@ -133,6 +133,8 @@ nav a svg{width:24px;height:24px}
 nav a[aria-current=page]{color:var(--em);font-weight:600}
 #toast{position:fixed;inset-inline:16px;bottom:calc(env(safe-area-inset-bottom) + 84px);margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;text-align:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:6}
 #toast.show{opacity:1}
+input[type=time]{min-width:0;-webkit-appearance:none;appearance:none;min-height:46px}
+.tr{display:flex;gap:8px;align-items:center}.tr input{flex:1}.tr button{flex:none}
 #v-login{max-width:380px;margin:12vh auto 0;display:grid;gap:12px}#v-login[hidden]{display:none}#v-login h1{margin:0}
 body.out nav{display:none}
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px;z-index:9}
@@ -195,7 +197,7 @@ cLbl:'الخلاصة: حصل إيه؟',cLblF:'النية والأهداف',cPh:'
 todoLbl:'هعمل إيه الفترة الجاية',todoLblF:'هتعمل إيه عشان توصل',todoPh:'خطوة أو اتنين واضحين',prepYear:'جهّز سنة {0}',
 habitsIntro:'دوس على أي عادة عشان تعدّلها. الأيام اللي فاتت بتفضل محسوبة زي ما كانت.',
 name:'اسم العادة',kind:'النوع',kindH:'عادة',kindP:'صلاة',track:'بتتسجّل إزاي',typeCheck:'صح أو غلط',typeCount:'بعدد',
-goal:'الهدف اليومي',unit:'الوحدة',unitPh:'صفحة، دقيقة…',sched:'بتتحسب إمتى',schedDays:'أيام محددة',schedWeek:'عدد مرات في الأسبوع',timesWk:'كام مرة في الأسبوع',habRem:'إشعار',habRemSub:'سيبه فاضي لو مش عايز إشعار. لو علّمتها قبل المعاد مش هيجيلك.',
+goal:'الهدف اليومي',unit:'الوحدة',unitPh:'صفحة، دقيقة…',sched:'بتتحسب إمتى',schedDays:'أيام محددة',schedWeek:'عدد مرات في الأسبوع',timesWk:'كام مرة في الأسبوع',habRem:'إشعار',noRem:'من غير إشعار',habRemSub:'سيبه فاضي لو مش عايز إشعار. لو علّمتها قبل المعاد مش هيجيلك.',
 perWeekShort:'{0} مرات في الأسبوع',everyDay:'كل يوم',
 up:'لفوق',down:'لتحت',stop:'وقّفها',resume:'رجّعها',del:'احذف نهائي',paused:'عادات متوقفة ({0})',pausedSince:'من {0}',
 addPh:'عادة جديدة، مثلاً: مشي نص ساعة',add:'ضيف',added:'ضفت "{0}"',pausedT:'وقّفت "{0}". تاريخها محفوظ.',
@@ -228,7 +230,7 @@ cLbl:'Summary: what happened?',cLblF:'Intentions and goals',cPh:'What went well,
 todoLbl:'What I’ll do next',todoLblF:'How you’ll get there',todoPh:'One or two clear steps',prepYear:'Plan {0}',
 habitsIntro:'Tap a habit to edit it. Past days keep counting the way they did.',
 name:'Habit name',kind:'Type',kindH:'Habit',kindP:'Prayer',track:'How it’s tracked',typeCheck:'Yes / no',typeCount:'Count',
-goal:'Daily goal',unit:'Unit',unitPh:'pages, minutes…',sched:'When it counts',schedDays:'Specific days',schedWeek:'Times per week',timesWk:'Times per week',habRem:'Notification',habRemSub:'Leave empty for none. It’s skipped if you’ve already ticked it.',
+goal:'Daily goal',unit:'Unit',unitPh:'pages, minutes…',sched:'When it counts',schedDays:'Specific days',schedWeek:'Times per week',timesWk:'Times per week',habRem:'Notification',noRem:'No notification',habRemSub:'Leave empty for none. It’s skipped if you’ve already ticked it.',
 perWeekShort:'{0}× a week',everyDay:'Every day',
 up:'Move up',down:'Move down',stop:'Pause',resume:'Resume',del:'Delete forever',paused:'Paused habits ({0})',pausedSince:'since {0}',
 addPh:'New habit, e.g. 30-minute walk',add:'Add',added:'Added "{0}"',pausedT:'Paused "{0}". Its history is kept.',
@@ -504,7 +506,7 @@ function rHabits(){
       <label class="f">${t('sched')}<select data-k="mode"><option value="days"${!isWeek(h)?' selected':''}>${t('schedDays')}</option><option value="week"${isWeek(h)?' selected':''}>${t('schedWeek')}</option></select></label>
       ${isWeek(h)?`<label class="f">${t('timesWk')}<input type="number" min="1" max="7" inputmode="numeric" data-k="target" value="${+h.target||1}"></label>`:
       `<div class="dw">${weekOrder().map(w=>`<button data-w="${w}" class="${(h.days||[]).includes(w)?'on':''}" aria-pressed="${(h.days||[]).includes(w)}" aria-label="${L().days[w]}">${L().ds[w]}</button>`).join('')}</div>`}
-      <label class="f">${t('habRem')}<input type="time" data-k="rem" value="${esc(h.rem||'')}" dir="ltr"><span class="mute" style="font-size:13px">${t('habRemSub')}</span></label>
+      <label class="f">${t('habRem')}<span class="tr"><input type="time" data-k="rem" value="${esc(h.rem||'')}" dir="ltr">${h.rem?`<button type="button" class="ghost" data-a="norem">${t('noRem')}</button>`:''}</span><span class="mute" style="font-size:13px">${t('habRemSub')}</span></label>
       <div class="hr"><button class="ib" data-a="up" aria-label="${t('up')}" ${j?'':'disabled'}>${I.up}</button><button class="ib" data-a="dn" aria-label="${t('down')}" ${j<act.length-1?'':'disabled'}>${I.dn}</button>
       <button class="ghost" data-a="stop">${t('stop')}</button><button class="ghost danger-t" data-a="del">${t('del')}</button></div>
     </div></details>`;
@@ -521,6 +523,7 @@ hv.addEventListener('click',e=>{
   if(b.dataset.w){const w=+b.dataset.w,s=new Set(h.days||[]);s.has(w)?s.delete(w):s.add(w);upd(id,{days:[...s].sort()})}
   else if(b.dataset.a==='stop'){upd(id,{to:ymd(today())});openH=null;toast(t('pausedT',h.n))}
   else if(b.dataset.a==='back')upd(id,{to:''});
+  else if(b.dataset.a==='norem')upd(id,{rem:''});
   else if(b.dataset.a==='del')return ask(t('delQ',h.n),t('delSub'),()=>{del('habits',id);openH=null;toast(t('deleted',h.n));render()});
   else{const act=HL().filter(x=>!x.to),i=act.findIndex(x=>x.id===id),j=i+(b.dataset.a==='up'?-1:1);
     [act[i],act[j]]=[act[j],act[i]];act.forEach((x,n)=>{if(x.o!==n)upd(x.id,{o:n})})}
