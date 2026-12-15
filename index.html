@@ -548,7 +548,7 @@ function rSettings(){
   <div class="set"><h2>${t('setWs')}</h2>${seg('ws',CFG.ws,[[6,D[6]],[0,D[0]],[1,D[1]]])}<p class="mute" style="margin-top:8px">${t('setWsSub')}</p></div>
   <div class="set"><h2>${t('setHit')}</h2>${seg('hit',CFG.hit,[[70,'70%'],[80,'80%'],[90,'90%'],[100,'100%']])}<p class="mute" style="margin-top:8px">${t('setHitSub')}</p></div>
   <div class="set"><h2>${t('setRday')}</h2><select id="rday" style="margin-top:12px">${weekOrder().map(w=>`<option value="${w}"${CFG.rday===w?' selected':''}>${D[w]}</option>`).join('')}</select><p class="mute" style="margin-top:8px">${t('setRdaySub')}</p></div>
-  <div class="set"><h2>${t('setRem')}</h2><p class="mute" style="margin:8px 0 12px">${t('remSub')}</p><input type="time" id="rt" value="${CFG.rem}" dir="ltr"><button class="btn" id="pn" style="margin-top:12px">${t('notifOn')}</button></div>
+  <div class="set"><h2>${t('setRem')}</h2><p class="mute" style="margin:8px 0 12px">${t('remSub')}</p><span class="tr"><input type="time" id="rt" value="${CFG.rem}" dir="ltr">${CFG.rem?`<button class="ghost" id="nr">${t('noRem')}</button>`:''}</span><button class="btn" id="pn" style="margin-top:12px">${t('notifOn')}</button></div>
   <div class="set"><h2>${t('account')}</h2><p class="mute" dir="ltr" style="margin:8px 0 12px">${esc(USER?USER.email||'':'')}</p><button class="ghost" id="so">${t('signOut')}</button></div>
   <div class="set" style="border:0"><h2>${t('setBackup')}</h2><p class="mute" style="margin:8px 0 12px">${t('backupSub')}</p><button class="btn" id="cb">${t('copyBackup')}</button>
   <textarea id="rs" style="margin-top:12px" placeholder="${t('restorePh')}" dir="ltr"></textarea><button class="ghost" id="rb" style="margin-top:8px">${t('restore')}</button></div>`;
@@ -558,6 +558,7 @@ $('#v-settings').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   for(const k of['lang','theme','ws','hit'])if(b.dataset[k]!=null){const v=b.dataset[k];return setCfg({[k]:k==='ws'||k==='hit'?+v:v})}
   if(b.id==='pn')pushOn();
+  if(b.id==='nr')setRem('');
   if(b.id==='so'&&SB)SB.auth.signOut().then(()=>{localStorage.removeItem('adati-v2');location.reload()});
   if(b.id==='cb')copy(JSON.stringify({habits:S.habits,days:S.days,reviews:S.reviews,settings:S.settings}),t('copied'));
   if(b.id==='rb'){
@@ -568,7 +569,8 @@ $('#v-settings').addEventListener('click',e=>{
   }
 });
 $('#v-settings').addEventListener('change',e=>{if(e.target.id==='rday')setCfg({rday:+e.target.value});
-  if(e.target.id==='rt'&&e.target.value){setCfg({rem:e.target.value});if(DB)SB.from('habit_push').update({at:CFG.rem}).eq('user_id',USER.id).then(()=>{})}});
+  if(e.target.id==='rt'&&e.target.value)setRem(e.target.value)});
+function setRem(v){setCfg({rem:v});if(DB)SB.from('habit_push').update({at:v}).eq('user_id',USER.id).then(()=>{})}
 // daily reminder: web push, sent by the habit-push edge function
 const VAPID='BIkOB45EIu2s9Ru4QiLp6s-7ClJH0EM-3wWLyvZrV3zqrN_fcTWzZaPjhgHQZqBpb7YGl5tgrZXflbyxDaqf4WQ';
 async function pushOn(){
