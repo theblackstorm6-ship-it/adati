@@ -101,6 +101,15 @@ textarea{min-height:88px;resize:vertical;line-height:1.6}
 .cols i{display:block;width:100%;max-width:34px;border-radius:6px 6px 3px 3px;background:var(--l2);min-height:3px}
 .cols i.hit{background:var(--em)}
 .cols small{font-size:12px;color:var(--mute);white-space:nowrap}
+.dm{display:flex;justify-content:space-between;align-items:baseline;width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;margin:22px 0 10px}
+.dm b{font-size:17px;color:var(--em)}
+.de{display:block;width:100%;text-align:start;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;margin-bottom:8px;color:inherit;font:inherit;cursor:pointer}
+.de.off{border-style:dashed;color:var(--mute);padding:10px 14px}
+.de .dh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.de .dh b{font-size:20px}
+.de p{margin:8px 0 0;line-height:1.75;white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:16px}
+.dp{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--pr)}
+.dp.lo{color:var(--acc)}
 .pn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .pn h1{font-size:24px;text-align:center}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -151,6 +160,7 @@ body.out nav{display:none}
   <section id="v-today"></section>
   <section id="v-stats" hidden></section>
   <section id="v-review" hidden></section>
+  <section id="v-diary" hidden></section>
   <section id="v-habits" hidden></section>
   <section id="v-settings" hidden></section>
 </main>
@@ -172,6 +182,7 @@ const svg=d=>`<svg class="i" viewBox="0 0 24 24"><path d="${d}"/></svg>`;
 const I={r:svg('m9 6 6 6-6 6'),l:svg('m15 6-6 6 6 6'),up:svg('m6 15 6-6 6 6'),dn:svg('m6 9 6 6 6-6'),ck:svg('m5 12 5 5 9-10'),
   today:svg('M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3c2 2 2 4 0 6-2-2-2-4 0-6zM12 15c2 2 2 4 0 6-2-2-2-4 0-6zM3 12c2-2 4-2 6 0-2 2-4 2-6 0zM15 12c2-2 4-2 6 0-2 2-4 2-6 0z'),
   stats:svg('M5 20V11M12 20V4M19 20v-6'),review:svg('M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14'),
+  diary:svg('M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 3v18M12 8h4M12 12h4'),
   habits:svg('M10 6h10M10 12h10M10 18h10M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2'),
   settings:svg('M4 7h10M18 7h2M4 17h4M12 17h8M16 5v4M10 15v4')};
 
@@ -179,7 +190,7 @@ const I={r:svg('m9 6 6 6-6 6'),l:svg('m15 6-6 6 6 6'),up:svg('m6 15 6-6 6 6'),dn
 const T={
 ar:{dir:'rtl',days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],ds:['ح','ن','ث','ر','خ','ج','س'],
 months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
-today:'اليوم',stats:'الإحصائيات',review:'المراجعة',habits:'العادات',settings:'الإعدادات',nav:'التنقل',
+today:'اليوم',stats:'الإحصائيات',review:'المراجعة',diary:'اليوميات',dCount:'{0} يوم كتبت فيه هذه السنة',dDays:'{0} يوم',dSearch:'ابحث في يومياتك',dNone:'لا توجد يوميات في {0}. اكتب ملاحظة اليوم من تاب اليوم وستظهر هنا.',dNoHit:'لا توجد نتائج.',dHab:'{0}% من العادات',dOff:'يوم عذر',prevY:'السنة السابقة',nextY:'السنة التالية',habits:'العادات',settings:'الإعدادات',nav:'التنقل',
 todayT:'اليوم',yest:'أمس',prevDay:'اليوم السابق',nextDay:'اليوم التالي',backToday:'العودة إلى اليوم',
 habitsH:'العادات',prayersH:'الصلاة',weeklyH:'أهداف الأسبوع',xOfY:'{0} من {1}',
 note:'ملاحظة اليوم',notePh:'كيف كان يومك؟',offBtn:'احتسابه يوم عذر (سفر، مرض) واستبعاده من النتائج',offMsg:'هذا يوم عذر ولا يدخل في النتائج.',offUndo:'إعادة احتسابه',
@@ -212,7 +223,7 @@ copyLink:'نسخ الرابط',copied:'تم النسخ',copyFail:'تعذّر ا�
 setBackup:'النسخة الاحتياطية',backupSub:'انسخ جميع بياناتك واحفظها في Notes مثلًا. وعند الحاجة الصقها هنا لاستعادتها.',copyBackup:'نسخ جميع البيانات',restorePh:'الصق النسخة الاحتياطية هنا',restore:'استعادة هذه النسخة',restored:'تمت استعادة {0} عنصر',badBackup:'هذه النسخة غير صالحة'},
 en:{dir:'ltr',days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ds:['Su','Mo','Tu','We','Th','Fr','Sa'],
 months:['January','February','March','April','May','June','July','August','September','October','November','December'],
-today:'Today',stats:'Stats',review:'Review',habits:'Habits',settings:'Settings',nav:'Navigation',
+today:'Today',stats:'Stats',review:'Review',diary:'Diary',dCount:'{0} days written this year',dDays:'{0} days',dSearch:'Search your diary',dNone:'No diary entries in {0}. Write the note for the day on the Today tab and it shows up here.',dNoHit:'No results.',dHab:'{0}% of habits',dOff:'Excused day',prevY:'Previous year',nextY:'Next year',habits:'Habits',settings:'Settings',nav:'Navigation',
 todayT:'Today',yest:'Yesterday',prevDay:'Previous day',nextDay:'Next day',backToday:'Back to today',
 habitsH:'Habits',prayersH:'Prayer',weeklyH:'Weekly goals',xOfY:'{0} of {1}',
 note:'Note for the day',notePh:'How did today go?',offBtn:'Mark as an excused day (travel, sick)',offMsg:'This is an excused day and isn’t counted.',offUndo:'Count it again',
@@ -429,6 +440,34 @@ $('#v-today').addEventListener('click',e=>{
 $('#v-today').addEventListener('input',e=>{if(e.target.id!=='note')return;const k=ymd(cur),v=e.target.value;
   later('n'+k,()=>put('days',k,Object.assign({day:k},S.days[k],{note:v})))});
 
+// ---------- diary: the day notes, gathered into a book for the year ----------
+let dy=today().getFullYear(),dq='',dOpen=null;
+function rDiary(){
+  const el=$('#v-diary');if(!ready)return loading(el);
+  const M=L().months,D=L().days,q=dq.trim().toLowerCase();
+  const ks=Object.keys(S.days).filter(k=>k.startsWith(dy+'-')&&((S.days[k].note||'').trim()||S.days[k].off)).sort().reverse();
+  const hits=q?ks.filter(k=>(S.days[k].note||'').toLowerCase().includes(q)):ks;
+  const written=ks.filter(k=>(S.days[k].note||'').trim()).length;
+  if(dOpen===null)dOpen=hits.length?hits[0].slice(0,7):'';
+  const by={};hits.forEach(k=>(by[k.slice(0,7)]=by[k.slice(0,7)]||[]).push(k));
+  const entry=k=>{const d=S.days[k],dt=P(k),i=info(k),head=`<b>${dt.getDate()}</b> <span class="mute">${D[dt.getDay()]}</span>`;
+    if(d.off&&!(d.note||'').trim())return`<button class="de off" data-day="${k}">${head} · ${t('dOff')}</button>`;
+    return`<button class="de" data-day="${k}"><span class="dh"><span>${head}</span>${d.off?`<span class="dp">${t('dOff')}</span>`:i.pct!=null?`<span class="dp${i.pct<50?' lo':''}">${t('dHab',i.pct)}</span>`:''}</span><p>${esc(d.note)}</p></button>`};
+  const ms=Object.keys(by);
+  el.innerHTML=`<div class="pn" style="margin-top:0"><button class="ib" id="yp" aria-label="${t('prevY')}">${prevI()}</button><h1>${t('diary')} ${dy}</h1><button class="ib" id="yn" aria-label="${t('nextY')}" ${dy>=today().getFullYear()?'disabled':''}>${nextI()}</button></div>
+  <p class="mute" style="text-align:center;margin-top:6px">${t('dCount',written)}</p>
+  <label class="f" style="margin-top:12px"><input id="dq" type="search" placeholder="${t('dSearch')}" value="${esc(dq)}" aria-label="${t('dSearch')}"></label>
+  ${ms.length?ms.map(m=>{const open=q||m===dOpen;return`<button class="dm" data-m="${m}" aria-expanded="${!!open}"><b>${M[+m.slice(5)-1]}</b><span class="mute">${t('dDays',by[m].length)} ${open?'⌃':'⌄'}</span></button>${open?by[m].map(entry).join(''):''}`}).join('')
+    :`<div class="note"><p>${q?t('dNoHit'):t('dNone',dy)}</p></div>`}`;
+}
+$('#v-diary').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='yp'||b.id==='yn'){dy+=b.id==='yp'?-1:1;dOpen=null;render();return}
+  if(b.dataset.m){dOpen=dOpen===b.dataset.m?'':b.dataset.m;render();return}
+  if(b.dataset.day){cur=P(b.dataset.day);location.hash='today'}
+});
+$('#v-diary').addEventListener('input',e=>{if(e.target.id!=='dq')return;dq=e.target.value;const pos=e.target.selectionStart;render();const f=$('#dq');f.focus();f.setSelectionRange(pos,pos)});
+
 // ---------- stats ----------
 let rng='m';
 function rStats(){
@@ -583,7 +622,7 @@ async function pushOn(){
 }
 
 // ---------- router ----------
-const TABS=['today','stats','review','habits','settings'],R={today:rToday,stats:rStats,review:rReview,habits:rHabits,settings:rSettings};
+const TABS=['today','stats','review','diary','habits','settings'],R={today:rToday,stats:rStats,review:rReview,diary:rDiary,habits:rHabits,settings:rSettings};
 let tab='today',pending=false;
 function render(){
   const out=!!SB&&USER===null;document.body.classList.toggle('out',out);$('#v-login').hidden=!out;
