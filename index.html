@@ -110,6 +110,10 @@ textarea{min-height:88px;resize:vertical;line-height:1.6}
 .de p{margin:8px 0 0;line-height:1.75;white-space:pre-wrap;font-family:Georgia,'Times New Roman',serif;font-size:16px}
 .dp{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--pr)}
 .dp.lo{color:var(--acc)}
+.de.rv{border-color:color-mix(in srgb,var(--em) 45%,var(--line));background:color-mix(in srgb,var(--em) 7%,var(--card))}
+.de.rv b{font-size:15px;color:var(--em)}
+.de.rv p{font-family:inherit;font-size:15px}
+.de.rv small{display:block;margin-top:8px;color:var(--mute)}
 .pn{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .pn h1{font-size:24px;text-align:center}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -190,7 +194,7 @@ const I={r:svg('m9 6 6 6-6 6'),l:svg('m15 6-6 6 6 6'),up:svg('m6 15 6-6 6 6'),dn
 const T={
 ar:{dir:'rtl',days:['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],ds:['ح','ن','ث','ر','خ','ج','س'],
 months:['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
-today:'اليوم',stats:'الإحصائيات',review:'المراجعة',diary:'اليوميات',dCount:'{0} يوم كتبت فيه هذه السنة',dDays:'{0} يوم',dSearch:'ابحث في يومياتك',dNone:'لا توجد يوميات في {0}. اكتب ملاحظة اليوم من تاب اليوم وستظهر هنا.',dNoHit:'لا توجد نتائج.',dHab:'{0}% من العادات',dOff:'يوم عذر',prevY:'السنة السابقة',nextY:'السنة التالية',habits:'العادات',settings:'الإعدادات',nav:'التنقل',
+today:'اليوم',stats:'الإحصائيات',review:'المراجعة',diary:'اليوميات',dCount:'{0} يوم كتبت فيه هذه السنة',dDays:'{0} يوم',dSearch:'ابحث في يومياتك',dNone:'لا توجد يوميات في {0}. اكتب ملاحظة اليوم من تاب اليوم وستظهر هنا.',dNoHit:'لا توجد نتائج.',dHab:'{0}% من العادات',dRev:'مراجعة {0}',dRevN:'{0} مراجعة',dOff:'يوم عذر',prevY:'السنة السابقة',nextY:'السنة التالية',habits:'العادات',settings:'الإعدادات',nav:'التنقل',
 todayT:'اليوم',yest:'أمس',prevDay:'اليوم السابق',nextDay:'اليوم التالي',backToday:'العودة إلى اليوم',
 habitsH:'العادات',prayersH:'الصلاة',weeklyH:'أهداف الأسبوع',xOfY:'{0} من {1}',
 note:'ملاحظة اليوم',notePh:'كيف كان يومك؟',offBtn:'احتسابه يوم عذر (سفر، مرض) واستبعاده من النتائج',offMsg:'هذا يوم عذر ولا يدخل في النتائج.',offUndo:'إعادة احتسابه',
@@ -223,7 +227,7 @@ copyLink:'نسخ الرابط',copied:'تم النسخ',copyFail:'تعذّر ا�
 setBackup:'النسخة الاحتياطية',backupSub:'انسخ جميع بياناتك واحفظها في Notes مثلًا. وعند الحاجة الصقها هنا لاستعادتها.',copyBackup:'نسخ جميع البيانات',restorePh:'الصق النسخة الاحتياطية هنا',restore:'استعادة هذه النسخة',restored:'تمت استعادة {0} عنصر',badBackup:'هذه النسخة غير صالحة'},
 en:{dir:'ltr',days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],ds:['Su','Mo','Tu','We','Th','Fr','Sa'],
 months:['January','February','March','April','May','June','July','August','September','October','November','December'],
-today:'Today',stats:'Stats',review:'Review',diary:'Diary',dCount:'{0} days written this year',dDays:'{0} days',dSearch:'Search your diary',dNone:'No diary entries in {0}. Write the note for the day on the Today tab and it shows up here.',dNoHit:'No results.',dHab:'{0}% of habits',dOff:'Excused day',prevY:'Previous year',nextY:'Next year',habits:'Habits',settings:'Settings',nav:'Navigation',
+today:'Today',stats:'Stats',review:'Review',diary:'Diary',dCount:'{0} days written this year',dDays:'{0} days',dSearch:'Search your diary',dNone:'No diary entries in {0}. Write the note for the day on the Today tab and it shows up here.',dNoHit:'No results.',dHab:'{0}% of habits',dRev:'Review: {0}',dRevN:'{0} reviews',dOff:'Excused day',prevY:'Previous year',nextY:'Next year',habits:'Habits',settings:'Settings',nav:'Navigation',
 todayT:'Today',yest:'Yesterday',prevDay:'Previous day',nextDay:'Next day',backToday:'Back to today',
 habitsH:'Habits',prayersH:'Prayer',weeklyH:'Weekly goals',xOfY:'{0} of {1}',
 note:'Note for the day',notePh:'How did today go?',offBtn:'Mark as an excused day (travel, sick)',offMsg:'This is an excused day and isn’t counted.',offUndo:'Count it again',
@@ -445,19 +449,25 @@ let dy=today().getFullYear(),dq='',dOpen=null;
 function rDiary(){
   const el=$('#v-diary');if(!ready)return loading(el);
   const M=L().months,D=L().days,q=dq.trim().toLowerCase();
-  const ks=Object.keys(S.days).filter(k=>k.startsWith(dy+'-')&&((S.days[k].note||'').trim()||S.days[k].off)).sort().reverse();
-  const hits=q?ks.filter(k=>(S.days[k].note||'').toLowerCase().includes(q)):ks;
-  const written=ks.filter(k=>(S.days[k].note||'').trim()).length;
-  if(dOpen===null)dOpen=hits.length?hits[0].slice(0,7):'';
-  const by={};hits.forEach(k=>(by[k.slice(0,7)]=by[k.slice(0,7)]||[]).push(k));
-  const entry=k=>{const d=S.days[k],dt=P(k),i=info(k),head=`<b>${dt.getDate()}</b> <span class="mute">${D[dt.getDay()]}</span>`;
+  // Day notes, plus the weekly/monthly/quarterly/yearly reviews, each filed on the last day of its period.
+  const days=Object.keys(S.days).filter(k=>k.startsWith(dy+'-')&&((S.days[k].note||'').trim()||S.days[k].off)).map(k=>({k,day:k,txt:S.days[k].note||''}));
+  const revs=Object.keys(S.reviews).map(key=>{const r=S.reviews[key]||{};if(!(r.c||'').trim()&&!(r.todo||'').trim())return null;
+    const[ty,y,m]=key.split('-'),pd=ty==='W'?period('w',P(key.slice(2))):ty==='M'?period('m',new Date(+y,+m-1,1)):ty==='Q'?period('q',new Date(+y,(+m-1)*3,1)):period('y',new Date(+y,0,1));
+    return{k:pd.b,rev:pd,r,txt:(r.c||'')+' '+(r.todo||'')}}).filter(x=>x&&x.k.startsWith(dy+'-'));
+  const ks=days.concat(revs).sort((a,b)=>a.k===b.k?(a.rev?-1:1):a.k<b.k?1:-1);
+  const hits=q?ks.filter(x=>x.txt.toLowerCase().includes(q)):ks;
+  const written=days.filter(x=>x.txt.trim()).length;
+  if(dOpen===null)dOpen=hits.length?hits[0].k.slice(0,7):'';
+  const by={};hits.forEach(x=>(by[x.k.slice(0,7)]=by[x.k.slice(0,7)]||[]).push(x));
+  const entry=x=>{if(x.rev)return`<button class="de rv" data-rt="${x.rev.t}" data-ra="${x.rev.a}"><b>${t('dRev',esc(x.rev.label))}</b>${(x.r.c||'').trim()?`<p>${esc(x.r.c)}</p>`:''}${(x.r.todo||'').trim()?`<small>${t('todoLbl')}: ${esc(x.r.todo)}</small>`:''}</button>`;
+    const k=x.day,d=S.days[k],dt=P(k),i=info(k),head=`<b>${dt.getDate()}</b> <span class="mute">${D[dt.getDay()]}</span>`;
     if(d.off&&!(d.note||'').trim())return`<button class="de off" data-day="${k}">${head} · ${t('dOff')}</button>`;
     return`<button class="de" data-day="${k}"><span class="dh"><span>${head}</span>${d.off?`<span class="dp">${t('dOff')}</span>`:i.pct!=null?`<span class="dp${i.pct<50?' lo':''}">${t('dHab',i.pct)}</span>`:''}</span><p>${esc(d.note)}</p></button>`};
   const ms=Object.keys(by);
   el.innerHTML=`<div class="pn" style="margin-top:0"><button class="ib" id="yp" aria-label="${t('prevY')}">${prevI()}</button><h1>${t('diary')} ${dy}</h1><button class="ib" id="yn" aria-label="${t('nextY')}" ${dy>=today().getFullYear()?'disabled':''}>${nextI()}</button></div>
-  <p class="mute" style="text-align:center;margin-top:6px">${t('dCount',written)}</p>
+  <p class="mute" style="text-align:center;margin-top:6px">${t('dCount',written)}${revs.length?' · '+t('dRevN',revs.length):''}</p>
   <label class="f" style="margin-top:12px"><input id="dq" type="search" placeholder="${t('dSearch')}" value="${esc(dq)}" aria-label="${t('dSearch')}"></label>
-  ${ms.length?ms.map(m=>{const open=q||m===dOpen;return`<button class="dm" data-m="${m}" aria-expanded="${!!open}"><b>${M[+m.slice(5)-1]}</b><span class="mute">${t('dDays',by[m].length)} ${open?'⌃':'⌄'}</span></button>${open?by[m].map(entry).join(''):''}`}).join('')
+  ${ms.length?ms.map(m=>{const open=q||m===dOpen;return`<button class="dm" data-m="${m}" aria-expanded="${!!open}"><b>${M[+m.slice(5)-1]}</b><span class="mute">${[by[m].filter(x=>!x.rev).length?t('dDays',by[m].filter(x=>!x.rev).length):'',by[m].filter(x=>x.rev).length?t('dRevN',by[m].filter(x=>x.rev).length):''].filter(Boolean).join(' · ')} ${open?'⌃':'⌄'}</span></button>${open?by[m].map(entry).join(''):''}`}).join('')
     :`<div class="note"><p>${q?t('dNoHit'):t('dNone',dy)}</p></div>`}`;
 }
 $('#v-diary').addEventListener('click',e=>{
@@ -465,6 +475,7 @@ $('#v-diary').addEventListener('click',e=>{
   if(b.id==='yp'||b.id==='yn'){dy+=b.id==='yp'?-1:1;dOpen=null;render();return}
   if(b.dataset.m){dOpen=dOpen===b.dataset.m?'':b.dataset.m;render();return}
   if(b.dataset.day){cur=P(b.dataset.day);location.hash='today'}
+  if(b.dataset.rt){rt=b.dataset.rt;rv=period(rt,P(b.dataset.ra));location.hash='review'}
 });
 $('#v-diary').addEventListener('input',e=>{if(e.target.id!=='dq')return;dq=e.target.value;const pos=e.target.selectionStart;render();const f=$('#dq');f.focus();f.setSelectionRange(pos,pos)});
 
